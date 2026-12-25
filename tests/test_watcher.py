@@ -95,7 +95,7 @@ class Rounds(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         W.olx_last.update(fast=0.0, deep=0.0)
-        W.paused.clear(), W.fails.clear(), W.net.clear()
+        W.prices.clear(), W.paused.clear(), W.fails.clear(), W.net.clear()
         W.net["down"] = False
         out = redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())
         for c in out:
@@ -122,6 +122,42 @@ class Rounds(unittest.TestCase):
         W.olx_last["fast"] = 0
         W.fast_olx(self.cfg, seen)
         self.assertEqual(self.sent, ["olx:1"])
+
+    def fast(self, seen, *ads):
+        self.ads = list(ads)
+        W.olx_last["fast"] = 0
+        W.fast_olx(self.cfg, seen)
+
+    def test_price_drop_alerts_again(self):
+        seen, sent = {}, []
+        with mock.patch.object(W, "notify", lambda c, w, o: sent.append((o["price"], o["_was"]))):
+            for p in (1200, 1190, 1130, 1130, 1200, 1130, 1000):   # small step, real drop, same, back up, down again, real drop
+                self.fast(seen, ad(1, price=p))
+        self.assertEqual(sent, [(1200, None), (1130, 1200), (1000, 1130)])
+
+    def test_price_drop_of_a_faulty_ad_stays_silent(self):
+        seen = {}
+        for p in (1200, 900):
+            self.fast(seen, ad(1, price=p, desc="pęknięty ekran"))
+        self.assertEqual(self.sent, [])
+
+    def test_ads_known_before_prices_were_kept(self):
+        seen = {"olx:1": time.time()}
+        self.fast(seen, ad(1, price=1200))
+        self.assertEqual(self.sent, [])
+        self.fast(seen, ad(1, price=1000))
+        self.assertEqual(self.sent, ["olx:1"])
+
+    def test_many_price_drops_are_all_sent_as_drops(self):
+        seen, was = {}, []
+        def many(p):
+            return [ad(i, f"ipad nr {i}", p) for i in range(20)]
+        for _ in range(2):
+            self.fast(seen, *many(1200))
+        with mock.patch.object(W, "notify", lambda c, w, o: was.append(o["_was"])):
+            for _ in range(3):
+                self.fast(seen, *many(1000))
+        self.assertEqual(was, [1200] * 20)
 
     def test_overflow_is_sent_next_round(self):
         self.ads, seen = [ad(i, f"ipad nr {i}") for i in range(20)], {}

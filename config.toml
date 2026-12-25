@@ -3,6 +3,9 @@
 check_every_minutes = 5        # Allegro, Sprzedajemy, Vinted
 olx_check_every_seconds = 120  # OLX: a quick look at the newest ads with each search's fast_queries
 olx_deep_every_minutes = 30    # OLX: every phrase in queries (catches odd spellings)
+# Alert again when an ad you were already shown gets cheaper by at least this much (both must hold).
+price_drop_min_zl = 20
+price_drop_min_percent = 5
 pause_seconds = 2              # wait after each request
 
 # Vinted pages are ~4 MB and listings there sell within minutes, so check often (was 15).

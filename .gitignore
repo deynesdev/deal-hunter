@@ -4,6 +4,7 @@ gifts.txt
 ui_state.json
 # data the bot collects
 seen.json
+prices.json
 gifts_seen.json
 gifts_found.md
 flagged.jsonl

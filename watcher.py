@@ -7,6 +7,7 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
 SEEN_FILE = DIR / "seen.json"
+PRICE_FILE = DIR / "prices.json"          # lowest price seen per ad, to notice price drops
 LOCAL_FILE = DIR / "local.toml"           # private settings (ntfy topics), never committed
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
 MAX_ALERTS_PER_CYCLE = 15
@@ -540,8 +541,10 @@ def flush_outbox():
 
 
 def notify(cfg, watch, o):
-    title = f"{watch}: {o['price']:.0f} zł ({o['site']})"
-    body = f"{verdict(watch, o)}\n{o['title']}\n📍 {o['place']}\n{SAFE_BUY if (o.get("delivery") or o["site"] == "Vinted") else "💬 " + REPLY}\n{o['url']}"
+    was = o.get("_was")
+    title = f"{'📉 ' if was else ''}{watch}: {o['price']:.0f} zł ({o['site']})"
+    drop = f"📉 Price dropped: {was:.0f} → {o['price']:.0f} zł\n" if was else ""
+    body = f"{drop}{verdict(watch, o)}\n{o['title']}\n📍 {o['place']}\n{SAFE_BUY if (o.get("delivery") or o["site"] == "Vinted") else "💬 " + REPLY}\n{o['url']}"
     print(time.strftime("%H:%M"), title, "|", o["title"], "|", o["url"], flush=True)
 
     def desktop():
@@ -597,10 +600,20 @@ def offer_alive(url):
         return True  # network hiccup: don't drop a real deal
 
 
+prices = {}   # ad id -> lowest price seen
+
+
+def price_drop(cfg, o):
+    """The ad's earlier price if it is now clearly cheaper (small steps add up, because the reference only moves on a real drop)."""
+    old = prices.get(o["id"])
+    return old if old and old - o["price"] >= max(cfg.get("price_drop_min_zl", 20), old * cfg.get("price_drop_min_percent", 5) / 100) else None
+
+
 def save_seen(seen):
-    tmp = SEEN_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(seen))
-    tmp.replace(SEEN_FILE)
+    for path, data in ((SEEN_FILE, seen), (PRICE_FILE, prices)):
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data))
+        tmp.replace(path)
 
 
 olx_last = {"fast": 0.0, "deep": 0.0}   # when OLX was last searched broadly / with every phrase
@@ -695,11 +708,17 @@ def cycle(cfg, seen, fast=False):
                             and not (rule.get("pencil_gen") == 2 and re.search(r"pencil ?1\b|1 ?gen\w* pencil|pencil.*lightning|pierwszej", t))):
                         cap += pb  # a bundle with a usable Pencil is worth more
                         o["place"] += " · ✏️ Pencil mentioned: check that it's included"
-                reseen = o["id"] in seen and not (o["id"] in allow and f"allowed:{o['id']}" not in seen)
+                old_price = prices.get(o["id"])
+                was = price_drop(cfg, o) if o["id"] in seen else None
+                reseen = o["id"] in seen and not was and not (o["id"] in allow and f"allowed:{o['id']}" not in seen)
+                if o["id"] in seen:
+                    prices.setdefault(o["id"], o["price"])  # ads recorded before prices were kept
                 if (reseen or not rx.search(t) or title_excluded(t, w, wexcl)
                         or not (vinted_min if o["site"] == "Vinted" else w["min_price"]) <= o["price"] <= cap + bonus.get(o["site"], 0)):
                     continue
                 seen[o["id"]] = time.time()
+                prices[o["id"]] = min(o["price"], old_price or o["price"])
+                o["_was"] = was
                 if o["id"] in allow:
                     seen[f"allowed:{o['id']}"] = time.time()  # the user marked this listing as fine: process it once more
                 dup = f'dup:{o["site"]}:{t.strip()}:{o["price"]:.0f}'  # same ad posted twice
@@ -797,6 +816,8 @@ def cycle(cfg, seen, fast=False):
                 else:  # over this round's limit: forget it again, so the next round sends it
                     seen.pop(o["id"], None)
                     seen.pop(dup, None)
+                    if was:  # still a price drop next round
+                        seen[o["id"]], prices[o["id"]] = time.time(), old_price
                 alerts += 1
             if requests_made > before:
                 time.sleep(cfg.get("pause_seconds", 2))  # be polite
@@ -822,6 +843,7 @@ def track(cfg):
 
 def main():
     seen = load_json(SEEN_FILE, {})
+    prices.update(load_json(PRICE_FILE, {}))
     once = "--once" in sys.argv
     last_full, tracking = 0.0, None
     while True:
@@ -845,6 +867,8 @@ def main():
             net.clear()
         cutoff = time.time() - 30 * 86400  # forget after 30 days
         seen = {k: v for k, v in seen.items() if v > cutoff}
+        for k in [k for k in prices if k not in seen]:
+            del prices[k]
         save_seen(seen)
         if full_due:
             last_full = time.time()

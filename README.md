@@ -25,6 +25,7 @@ The presets cover the area around Kraków. To move them, change `olx_city_id`, `
 - Price limits per model, so an iPad Air 4 and an iPad Pro M4 each have their own ceiling.
 - "Auto bargain" learns the usual price from current ads and alerts below a percentage of it.
 - Nearby ads, plus the rest of Poland when OLX Dostawa or Vinted's protected checkout is available.
+- Alerts again when an ad it already knows gets clearly cheaper.
 - Checks iPhone battery health, and works out whether a weak battery is still worth it after a swap.
 
 **Filters out junk**
