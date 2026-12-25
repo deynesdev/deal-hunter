@@ -1,0 +1,6 @@
+# Copy to local.toml (ignored by git). Keys here override config.toml.
+# Anyone who knows an ntfy topic can read it: pick a long random name.
+ntfy_topic = "deal-hunter-change-me-to-something-random"
+
+[watch_topics]   # optional: give one search its own topic
+# "iPhone 13 mini" = "another-random-topic"

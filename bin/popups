@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Turn the deal-watcher's laptop popups off/on. The phone (ntfy) alerts are not affected.
+#   popups off          mute until you turn them back on
+#   popups off 2h       mute for a while (30m, 2h, 1d)
+#   popups on           unmute
+#   popups status
+F="$HOME/.config/deal-watcher/mute"; mkdir -p "$(dirname "$F")"
+secs() { case "$1" in *m) echo $(( ${1%m} * 60 ));; *h) echo $(( ${1%h} * 3600 ));; *d) echo $(( ${1%d} * 86400 ));; *) echo "$1";; esac; }
+case "$1" in
+  off|mute)
+    if [ -n "$2" ]; then echo $(( $(date +%s) + $(secs "$2") )) > "$F"; echo "Popups muted for $2 (until $(date -d "@$(cat "$F")" '+%H:%M %d.%m'))."
+    else echo forever > "$F"; echo "Popups muted until you run: popups on"; fi ;;
+  on|unmute)
+    rm -f "$F"; echo "Popups are ON again."; notify-send -a "Deal Watcher" "Popups are on again" 2>/dev/null ;;
+  status|"")
+    if [ -f "$F" ]; then c=$(cat "$F"); if [ "$c" = forever ]; then echo "Popups are OFF (until you run: popups on)."
+      elif [ "$(date +%s)" -gt "$c" ] 2>/dev/null; then rm -f "$F"; echo "Popups are ON."
+      else echo "Popups are OFF until $(date -d "@$c" '+%H:%M %d.%m')."; fi
+    else echo "Popups are ON."; fi ;;
+  *) echo "usage: popups off [30m|2h|1d] | on | status"; exit 1 ;;
+esac

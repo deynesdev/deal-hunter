@@ -1,0 +1,5 @@
+# Copy to gifts.txt. One search per line:  search words | usual price in zł
+# FANDOM
+figurka zelda | 80
+# JEWELRY
+pierścionek srebro 925 | 150

@@ -1,0 +1,11 @@
+[Unit]
+Description=Gift hunter for deals on OLX and Vinted (gifts.txt)
+After=graphical-session.target network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u @DIR@/gifts.py
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Hunter</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f2;--card:#fff;--ink:#1c211d;--dim:#626b64;--line:#dcdfd8;--accent:#1f7a4d;--accent-ink:#fff;--soft:#e4f0e8;--warn:#a3520a;--warnbg:#fbeedd;--bad:#ad2f2f;--badbg:#fae6e4}
+@media(prefers-color-scheme:dark){:root{--bg:#141715;--card:#1d211e;--ink:#e9ece8;--dim:#9aa49c;--line:#313732;--accent:#5cc48d;--accent-ink:#0c1a12;--soft:#21342a;--warn:#eab072;--warnbg:#38290f;--bad:#f08c86;--badbg:#3b1f1e}}
+*{box-sizing:border-box}html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Adwaita Sans",Cantarell,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{padding-bottom:0}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0 10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;flex:1}
+h2{font-size:16px;margin:28px 0 10px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;cursor:pointer;color:var(--dim);white-space:nowrap}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+.count{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:0 7px;font-size:12px;margin-left:5px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1;min-width:180px}
+.dim{color:var(--dim);font-size:13.5px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px;width:100%}
+input[type=number]{width:110px}
+textarea{resize:vertical;min-height:70px}
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+.sw{position:relative;width:42px;height:24px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;z-index:1}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:12px;transition:background .15s}
+.sw i:after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i:after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.sites .card{margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:fit-content;max-width:100%}
+.seg label{padding:7px 14px;cursor:pointer;border-right:1px solid var(--line)}.seg label:last-child{border:0}
+.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg label:has(:focus-visible){outline:2px solid var(--accent)}
+.tag{border-radius:5px;padding:1px 8px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--accent);white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn)}.tag.b{background:var(--badbg);color:var(--bad)}
+.price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.title{overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--soft);border-radius:14px;padding:3px 5px 3px 11px;display:inline-flex;gap:4px;align-items:center}
+.chip button{border:0;background:none;cursor:pointer;padding:0 6px;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--dim);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.edit{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+.empty{color:var(--dim);padding:22px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}#toast.err{background:var(--bad);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><h1>Deal Hunter</h1><span id="status"></span></div><nav id="nav" aria-label="Pages"></nav></div></header>
+<main class="wrap" id="main"><p class="empty">Loading…</p></main><div id="toast" role="status"></div>
+<script nonce="__NONCE__">
+const TOKEN="__TOKEN__", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link=u=>/^https:\/\//.test(u)?esc(u):"#";
+const zl=n=>n==null?"?":Math.round(n)+" zł";
+const PAGES={home:"Home",searches:"Searches",review:"Review",words:"Blacklist",notify:"Notifications",gifts:"Gifts"};
+const SITES={olx:"OLX",vinted:"Vinted",allegro:"Allegro Lokalnie",sprzedajemy:"Sprzedajemy"};
+const KINDS={text:["Text says it's faulty","b"],blacklist:["Your blacklist","b"],scam:["Looks like a scam","b"],battery:["Weak battery","w"],cheap:["Unusually cheap","w"],model:["Wrong model","w"],seller:["Badly rated seller","w"]};
+let S=null, page=location.hash.slice(1) in PAGES?location.hash.slice(1):"home", open=null, kind="", draft=null, busy=false;
+
+async function api(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({error:"No answer from the launcher"}));
+  if(r.status===403){location.reload();await new Promise(()=>{})}
+  if(!r.ok||j.error) throw new Error(j.error||"Something went wrong"); return j;
+}
+let tt; function toast(m,err){const t=$("#toast");t.textContent=m;t.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>t.className="",err?6000:3200)}
+async function load(){S=await api("/api/state");render()}
+const soon=()=>S.services.deal.active?"Saved. The bot uses it from its next check.":"Saved. The bot is off, so nothing is being checked.";
+async function save(body,msg){try{await api("/api/ui",body);await load();toast(msg||soon());return true}catch(e){toast(e.message,1);return false}}
+const sw=(act,on,label,x="")=>`<span class="sw"><input type="checkbox" role="switch" data-act="${act}" ${x} aria-label="${esc(label)}" ${on?"checked":""}><i></i></span>`;
+
+function render(){
+  const n=S.flagged.length, on=S.services.deal.active;
+  $("#nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button data-act="page" data-p="${k}" aria-current="${k===page}">${v}${k==="review"&&n?`<span class="count">${n}</span>`:""}</button>`).join("");
+  $("#status").innerHTML=`<span class="tag ${on?"":"b"}">${on?"Bot is running":"Bot is off"}</span> <button class="btn ${on?"":"main"}" data-act="svc" data-u="deal" data-a="${on?"disable":"enable"}">${on?"Turn off":"Turn on"}</button>`;
+  $("#main").innerHTML=({home,searches,review,words,notify,gifts})[page]();
+}
+const deal=a=>`<div class="card row"><span class="price">${zl(a.price)}</span><div class="grow"><a class="title" href="${link(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a><div class="dim">${esc(a.watch)} · ${esc(a.site)} · ${esc(a.date.slice(8)+"."+a.date.slice(5,7))} ${esc(a.time)}</div></div></div>`;
+
+function home(){return `
+<h2>Where to look</h2><div class="sites">${Object.entries(SITES).map(([k,v])=>`<div class="card row"><b class="grow" style="min-width:0">${v}</b>${sw("site",S.sites[k],v,`data-s="${k}"`)}</div>`).join("")}</div>
+<h2>Laptop popups</h2><div class="card row"><div class="grow">${S.muted?`Off, ${esc(/^\d/.test(S.muted_until)?"until "+S.muted_until:S.muted_until)}`:"On"}<div class="dim">Phone notifications aren't affected.</div></div>
+${S.muted?`<button class="btn main" data-act="pop" data-on="1">Turn on</button>`:`<button class="btn" data-act="pop" data-for="2h">Off for 2 hours</button><button class="btn" data-act="pop">Turn off</button>`}</div>
+<h2>Latest deals</h2>${S.alerts.slice(0,30).map(deal).join("")||`<p class="empty">No deals in the last 3 days.</p>`}`}
+
+function priceLine(w){
+  const m=w.rules.length?[Math.min(...w.rules.map(r=>r.max)),Math.max(...w.rules.map(r=>r.max))]:[w.max,w.max];
+  return `${{config:"Preset",manual:"My range",auto:"Auto bargain"}[w.mode]}: up to ${m[0]===m[1]?zl(m[0]):zl(m[0])+" – "+zl(m[1])+" by model"}`}
+function autoTable(w,f){
+  const rows=(w.rules.length?w.rules:[{label:w.name,usual:w.usual,n:w.n,preset:w.preset_max}]);
+  return `<table><tr><th>Model</th><th>Usual price</th><th>Alert at or below</th></tr>${rows.map(r=>r.usual?`<tr><td>${esc(r.label)}</td><td>${zl(r.usual)} <span class="dim">(${r.n} ads)</span></td><td><b>${zl(r.usual*f)}</b></td></tr>`:`<tr><td>${esc(r.label)}</td><td class="dim">${w.scanned?"not enough good data":"not checked yet"}</td><td>${zl(r.preset)} <span class="dim">(preset)</span></td></tr>`).join("")}</table>`}
+function editor(w){const d=draft;return `<div class="edit" data-w="${esc(w.name)}">
+<label class="f">Price</label><div class="seg" role="radiogroup" aria-label="Price">${[["config","Preset"],["manual","My own range"],["auto","Auto bargain"]].map(([k,v])=>`<label><input type="radio" name="mode" value="${k}" data-act="mode" ${d.mode===k?"checked":""}>${v}</label>`).join("")}</div>
+<div style="margin-top:10px">${d.mode==="manual"?`<div class="row"><span>From</span><input type="number" min="0" data-d="min" value="${esc(d.min)}" aria-label="Minimum price"><span>to</span><input type="number" min="1" data-d="max" value="${esc(d.max)}" aria-label="Maximum price"><span>zł</span></div>${w.rules.length>1?`<p class="dim">One range for all ${w.rules.length} models. Use Auto bargain to price each model separately.</p>`:""}`
+:d.mode==="auto"?`<p style="margin:4px 0">Alert when the price is at most <b id="pct">${Math.round(d.factor*100)}%</b> of what it usually costs.</p><input type="range" min="40" max="95" step="5" data-d="factor" value="${Math.round(d.factor*100)}" aria-label="Percent of usual price"><div id="auto">${autoTable(w,d.factor)}</div>
+<div class="row" style="margin-top:8px"><button class="btn" data-act="scan" data-n="${esc(w.name)}" ${S.calib.running?"disabled":""}>${S.calib.running?"Checking prices…":"Check usual prices now"}</button><span class="dim">${w.scanned?"Last checked "+new Date(w.scanned*1000).toLocaleDateString("en-GB"):"Not checked yet"}</span></div>`
+:`<p class="dim">${w.rules.length?w.rules.map(r=>`${esc(r.label)}: ${zl(r.preset)}`).join(" · "):`${zl(w.preset_min)} to ${zl(w.preset_max)}`}</p>`}</div>
+<label class="f" for="q">Search phrases, one per line</label><textarea id="q" data-d="queries">${esc(d.queries)}</textarea>
+<label class="f" for="bl">Blacklisted words for this search, one per line</label><textarea id="bl" data-d="blacklist" placeholder="pęknięty ekran">${esc(d.blacklist)}</textarea>
+<label class="f" for="tp">Notifications go to</label><div class="row"><select data-act="topicmode" style="width:auto" id="tp"><option value="main" ${d.own?"":"selected"}>${w.preset_topic?"Its preset address":"The main ntfy address"}</option><option value="own" ${d.own?"selected":""}>Its own ntfy address</option></select>
+${d.own?`<input type="text" class="grow" style="width:auto" data-d="topic" value="${esc(d.topic)}" aria-label="ntfy address name"><button class="btn" data-act="newtopic" data-for="watch">Create a new one</button>`:`<span class="dim">${esc(w.preset_topic||S.ntfy.topic||S.ntfy.base_topic)}</span>`}</div>
+<div class="row" style="margin-top:18px"><button class="btn main" data-act="savew">Save</button><button class="btn" data-act="close">Cancel</button><span class="grow"></span>${w.custom?`<button class="btn danger" data-act="delw">Delete search</button>`:`<button class="btn" data-act="resetw">Back to preset</button>`}</div></div>`}
+function searches(){return `
+<div class="row" style="margin:22px 0 10px"><span class="grow dim">${S.calib.running?`Checking usual prices: ${esc(S.calib.current||"")} (${S.calib.done+1} of ${S.calib.total})`:"Usual prices come from current OLX ads."}</span><button class="btn" data-act="scan" ${S.calib.running?"disabled":""}>Check all usual prices</button><button class="btn main" data-act="add">Add a search</button></div>
+${open==="+new"?newForm():""}
+${S.watches.map(w=>`<div class="card"><div class="row">${sw("won",w.enabled,w.name,`data-w="${esc(w.name)}"`)}<div class="grow"><b>${esc(w.name)}</b><div class="dim">${priceLine(w)}</div></div>${open===w.name?"":`<button class="btn" data-act="edit" data-w="${esc(w.name)}">Edit</button>`}</div>${open===w.name?editor(w):""}</div>`).join("")}`}
+function newForm(){const d=draft;return `<div class="card" data-new="1"><b>Add a search</b>
+${S.agy?`<label class="f" for="want">What are you looking for?</label><div class="row"><input type="text" id="want" class="grow" style="width:auto" data-d="want" value="${esc(d.want)}" placeholder="Nintendo Switch OLED, good condition"><button class="btn" data-act="scout" ${busy?"disabled":""}>${busy?"agy is thinking…":"Fill in with agy"}</button></div><p class="dim">${d.reason?"agy: "+esc(d.reason):"agy suggests the fields below. You check them before anything is saved."}</p>`:""}
+<label class="f" for="nn">Name</label><input type="text" id="nn" data-d="name" value="${esc(d.name)}">
+<label class="f" for="nq">Search phrases, one per line</label><textarea id="nq" data-d="queries">${esc(d.queries)}</textarea>
+<label class="f">Price</label><div class="row"><span>From</span><input type="number" data-d="min" value="${esc(d.min)}" aria-label="Minimum price"><span>to</span><input type="number" data-d="max" value="${esc(d.max)}" aria-label="Maximum price"><span>zł</span></div>
+<label class="f" for="nx">Skip ads with these words in the title, one per line</label><textarea id="nx" data-d="exclude">${esc(d.exclude)}</textarea>
+<details style="margin-top:12px"><summary>Advanced</summary><label class="f" for="nr">Title pattern (regex). Empty = every word of the first phrase</label><input type="text" id="nr" data-d="regex" value="${esc(d.regex)}"></details>
+<p><label><input type="checkbox" data-d="nation" ${d.nation?"checked":""}> All of Poland with OLX Dostawa, not only near Kraków</label><br><label><input type="checkbox" data-d="existing" ${d.existing?"checked":""}> Also notify me about ads that are already online</label></p>
+<div class="row"><button class="btn main" data-act="create">Add search</button><button class="btn" data-act="close">Cancel</button></div></div>`}
+
+function review(){
+  const list=S.flagged.filter(f=>!kind||f.kind===kind), have=[...new Set(S.flagged.map(f=>f.kind))];
+  return `<p class="dim" style="margin-top:20px">Ads that matched your price but looked off. Except for "Unusually cheap", they were held back and you got no notification.</p>
+${have.length>1?`<div class="chips"><button class="btn ${kind?"":"main"}" data-act="kind" data-k="">All</button>${have.map(k=>`<button class="btn ${kind===k?"main":""}" data-act="kind" data-k="${esc(k)}">${esc((KINDS[k]||[k])[0])}</button>`).join("")}</div>`:""}
+${list.map(f=>{const k=KINDS[f.kind]||[f.kind,"w"];return `<div class="card" data-id="${esc(f.id)}"><div class="row"><span class="price">${zl(f.price)}</span><div class="grow"><a class="title" href="${link(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.title)}</a><div class="dim">${esc(f.watch)} · ${esc(f.site)} · ${new Date(f.ts*1000).toLocaleDateString("en-GB")}</div></div><span class="tag ${k[1]}">${esc(k[0])}</span></div>
+<p style="margin:8px 0">${esc(f.reason)}</p>
+${open===f.id?`<div class="row"><input type="text" id="word" class="grow" style="width:auto" placeholder="broken screen" value="${esc((/'([^']+)'/.exec(f.reason)||[])[1]||"")}" aria-label="Word to blacklist"><button class="btn main" data-act="blw" data-w="${esc(f.watch)}">For ${esc(f.watch)}</button><button class="btn main" data-act="blw">Everywhere</button><button class="btn" data-act="close">Cancel</button></div>`
+:`<div class="row"><button class="btn" data-act="blopen">Blacklist a word</button>${f.kind==="cheap"?"":`<button class="btn" data-act="allow">It's fine, notify me</button>`}<button class="btn" data-act="dismiss">Dismiss</button></div>`}</div>`}).join("")||`<p class="empty">Nothing to review. Held-back ads show up here as the bot finds them.</p>`}`}
+
+function words(){return `<h2>Blacklisted everywhere</h2><p class="dim">An ad is skipped when its title contains one of these, or its description on OLX and Vinted. Polish accents don't matter: "pekniety" also catches "pęknięty".</p>
+<form class="row" data-act="addword"><input type="text" id="nw" class="grow" style="width:auto" placeholder="broken screen" aria-label="Word or phrase"><button class="btn main">Add</button></form>
+<div class="chips" style="margin-top:14px">${S.global_blacklist.map(w=>`<span class="chip">${esc(w)}<button data-act="rmword" data-x="${esc(w)}" aria-label="Remove ${esc(w)}">✕</button></span>`).join("")||`<span class="dim">No words yet.</span>`}</div>
+<h2>Per search</h2>${S.watches.filter(w=>w.blacklist.length).map(w=>`<div class="card row"><b>${esc(w.name)}</b><span class="grow">${w.blacklist.map(esc).join(", ")}</span><button class="btn" data-act="edit" data-w="${esc(w.name)}">Edit</button></div>`).join("")||`<p class="dim">None. Add them in a search's Edit view or from Review.</p>`}
+<h2>Already built in</h2><p class="dim">The bot also skips common wording for damaged goods in Polish, English and several other languages ("uszkodzony", "na części", "nie działa"), so you only need to add what it misses.</p>`}
+
+function notify(){const n=S.ntfy,own=draft?.page==="ntfy"?draft.own:!!n.topic,topic=draft?.page==="ntfy"?draft.topic:n.topic,cur=own?topic:n.base_topic;return `<h2>Main ntfy address</h2><div class="card">
+<div class="seg" role="radiogroup" aria-label="Main ntfy address"><label><input type="radio" name="nt" data-act="ntmode" value="" ${own?"":"checked"}>Use the base one</label><label><input type="radio" name="nt" data-act="ntmode" value="1" ${own?"checked":""}>Use a new one</label></div>
+<div class="row" style="margin-top:12px">${own?`<input type="text" class="grow" style="width:auto" id="topic" value="${esc(topic)}" aria-label="ntfy address name"><button class="btn" data-act="newtopic" data-for="main">Create a new one</button>`:`<b class="title">${esc(n.base_topic)}</b>`}</div>
+<p class="dim">In the ntfy app on your phone, subscribe to <b>${esc(cur||"…")}</b>. Anyone who knows the name can read it, so keep it hard to guess.</p>
+<div class="row"><button class="btn main" data-act="saventfy">Save</button><button class="btn" data-act="testntfy" data-t="${esc(cur)}">Send a test</button></div></div>
+<h2>Searches with their own address</h2>${S.watches.filter(w=>w.ntfy_topic||w.preset_topic).map(w=>`<div class="card row"><b>${esc(w.name)}</b><span class="grow title">${esc(w.ntfy_topic||w.preset_topic)}</span><button class="btn" data-act="testntfy" data-t="${esc(w.ntfy_topic||w.preset_topic)}">Send a test</button><button class="btn" data-act="edit" data-w="${esc(w.name)}">Edit</button></div>`).join("")||`<p class="dim">None. You can set one in a search's Edit view.</p>`}`}
+
+function gifts(){const on=S.services.gift.active;return `<div class="card row" style="margin-top:20px"><div class="grow"><b>Gift hunter</b><div class="dim">Works through this list slowly on OLX and Vinted.</div></div>${sw("giftsvc",on,"Gift hunter")}</div>
+<label class="f" for="gt">Gift list: search words | usual price</label><textarea id="gt" style="min-height:420px;font-family:ui-monospace,monospace;font-size:13.5px">${esc(S.gifts)}</textarea><p class="dim">It notifies you at 70% of the usual price or less. Lines starting with # are section names.</p><button class="btn main" data-act="savegifts">Save list</button>`}
+
+const lines=s=>String(s).split("\n").map(x=>x.trim()).filter(Boolean);
+function startEdit(n){const w=S.watches.find(x=>x.name===n);open=n;draft={mode:w.mode,min:w.manual_min??w.preset_min,max:w.manual_max??w.preset_max,factor:w.factor,queries:w.queries.join("\n"),blacklist:w.blacklist.join("\n"),own:!!w.ntfy_topic,topic:w.ntfy_topic}}
+async function poll(){try{S.calib=await api("/api/calib")}catch{return}if(S.calib.running){if(!open&&page==="searches")render();setTimeout(poll,3000)}else{S=await api("/api/state");render();toast("Usual prices are up to date.")}}
+
+const act={
+ page(e){page=e.dataset.p;location.hash=page;open=draft=null;render();scrollTo(0,0)},
+ async svc(e){e.disabled=true;await api("/api/service",{unit:e.dataset.u,action:e.dataset.a});await load();toast(S.services.deal.active?"The bot is on.":"The bot is off and stays off after a restart.")},
+ async giftsvc(e){await api("/api/service",{unit:"gift",action:e.checked?"enable":"disable"});await load();toast(e.checked?"Gift hunter is on.":"Gift hunter is off.")},
+ site(e){save({sites:{[e.dataset.s]:e.checked}},SITES[e.dataset.s]+(e.checked?" is on.":" is off."))},
+ async pop(e){await api("/api/popups",{on:!!e.dataset.on,for:e.dataset.for});await load()},
+ won(e){save({watches:{[e.dataset.w]:{enabled:e.checked}}},e.dataset.w+(e.checked?" is on.":" is off."))},
+ edit(e){page="searches";location.hash=page;startEdit(e.dataset.w);render();$(".edit")?.closest(".card").scrollIntoView({block:"center"})},
+ close(){open=draft=null;render()},
+ mode(e){draft.mode=e.value;render()},
+ topicmode(e){draft.own=e.value==="own";render()},
+ async newtopic(e){const t=(await api("/api/ntfy/new",{})).topic;if(e.dataset.for==="main")draft={page:"ntfy",own:true,topic:t};else draft.topic=t;render()},
+ async savew(){const d=draft,w=S.watches.find(x=>x.name===open);
+  if(d.mode==="manual"&&!(+d.max>+d.min&&+d.max>0))return toast("The maximum has to be higher than the minimum.",1);
+  if(d.own&&!d.topic.trim())return toast("Type an ntfy address or create a new one.",1);
+  const ch={mode:d.mode,factor:d.factor,blacklist:lines(d.blacklist),ntfy_topic:d.own?d.topic:""};
+  if(d.mode==="manual"){ch.min=d.min;ch.max=d.max}
+  if(lines(d.queries).join("\n")!==w.queries.join("\n"))ch.queries=lines(d.queries);
+  const n=open;open=null;if(!await save({watches:{[n]:ch}})){open=n;render()}else draft=null},
+ resetw(){const n=open;open=draft=null;save({watches:{[n]:{reset:true}}},n+" is back to its preset.")},
+ delw(){const n=open;if(confirm(`Delete the search "${n}"?`)){open=draft=null;save({delete_watch:n},"Deleted.")}},
+ async scan(e){try{await api("/api/calibrate",{names:e.dataset.n?[e.dataset.n]:[]});S.calib={running:true,done:0,total:1};render();poll()}catch(x){toast(x.message,1)}},
+ add(){open="+new";draft={want:"",name:"",queries:"",min:"",max:"",exclude:"",regex:"",nation:true,existing:false};render();$("#want,#nn")?.focus()},
+ async scout(){if(!draft.want.trim())return toast("Describe what you want first.",1);busy=true;render();
+  try{const s=(await api("/api/scout",{text:draft.want})).spec;Object.assign(draft,{name:s.name||"",queries:(s.queries||[]).join("\n"),min:s.min_price??"",max:s.max_price??"",exclude:(s.exclude_words||[]).join("\n"),regex:s.title_regex||"",nation:s.olx_nationwide!==false,reason:s.reason||""})}catch(x){toast(x.message,1)}busy=false;render()},
+ async create(){const d=draft;if(await save({new_watch:{name:d.name,queries:lines(d.queries),min_price:d.min,max_price:d.max,exclude_words:lines(d.exclude),title_regex:d.regex,olx_nationwide:d.nation,alert_existing:d.existing}})){open=draft=null;render()}},
+ kind(e){kind=e.dataset.k;render()},
+ blopen(e){open=e.closest("[data-id]").dataset.id;render();$("#word").select()},
+ async blw(e){const id=open;open=null;const word=$("#word").value;if(!await save({flag_blacklist:{word,watch:e.dataset.w||null},dismiss:id},`"${word}" is blacklisted${e.dataset.w?" for "+e.dataset.w:""}.`)){open=id;render()}},
+ allow(e){save({allow:e.closest("[data-id]").dataset.id},"OK. You'll be notified at the next check if it's still online.")},
+ dismiss(e){save({dismiss:e.closest("[data-id]").dataset.id},"Dismissed.")},
+ addword(){const w=$("#nw").value.trim();if(w.length<3)return toast("Use at least 3 letters.",1);save({global_blacklist:[...S.global_blacklist,w]},`"${w}" is blacklisted.`)},
+ rmword(e){save({global_blacklist:S.global_blacklist.filter(w=>w!==e.dataset.x)},"Removed.")},
+ ntmode(e){draft={page:"ntfy",own:!!e.value,topic:S.ntfy.topic};render()},
+ async saventfy(){const own=draft?.page==="ntfy"?draft.own:!!S.ntfy.topic,t=own?$("#topic").value.trim():"";if(own&&!t)return toast("Type an address or create a new one.",1);if(await save({ntfy:{topic:t,server:S.ntfy.server}}))draft=null},
+ async testntfy(e){const t=$("#topic")&&!e.closest(".row").querySelector("b")?$("#topic").value.trim():e.dataset.t;try{await api("/api/ntfy/test",{topic:t,server:S.ntfy.server||S.ntfy.base_server});toast("Test sent to "+t)}catch(x){toast(x.message,1)}},
+ async savegifts(){await api("/api/gifts",{text:$("#gt").value});await load();toast("Gift list saved.")},
+};
+const run=async(e,el)=>{try{await act[el.dataset.act]?.(el)}catch(x){toast(x.message,1)}};
+document.addEventListener("click",e=>{const el=e.target.closest("button[data-act]");if(el)run(e,el)});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.act)run(e,el);else if(el.dataset.d&&el.type==="checkbox")draft[el.dataset.d]=el.checked});
+document.addEventListener("input",e=>{const el=e.target,k=el.dataset.d;if(!k||el.type==="checkbox")return;
+ if(k==="factor"){draft.factor=el.value/100;$("#pct").textContent=el.value+"%";$("#auto").innerHTML=autoTable(S.watches.find(w=>w.name===open),draft.factor)}else draft[k]=el.value});
+document.addEventListener("submit",e=>{e.preventDefault();run(e,e.target)});
+addEventListener("hashchange",()=>{const p=location.hash.slice(1);if(p in PAGES&&p!==page){page=p;open=draft=null;render()}});
+setInterval(()=>{if(!document.hidden&&!open&&!draft&&["home","review"].includes(page))load().catch(()=>{})},30000);
+load().then(()=>S.calib.running&&poll()).catch(e=>$("#main").innerHTML=`<p class="empty">${esc(e.message)}</p>`);
+</script></body></html>

@@ -1,0 +1,335 @@
+# Deal watcher config. Edit freely, the script re-reads it every cycle.
+
+check_every_minutes = 5        # Allegro, Sprzedajemy, Vinted
+olx_check_every_seconds = 120  # OLX: a quick look at the newest ads with each search's fast_queries
+olx_deep_every_minutes = 30    # OLX: every phrase in queries (catches odd spellings)
+pause_seconds = 2              # wait after each request
+
+# Vinted pages are ~4 MB and listings there sell within minutes, so check often (was 15).
+vinted_check_every_minutes = 5
+
+# Kraków + radius in km (75 km ≈ up to ~1h by train: Tarnów, Katowice, Bochnia, Oświęcim, Wadowice...)
+olx_city_id = 8959        # Kraków
+allegro_city_slug = "krakow"
+radius_km = 100           # Allegro Lokalne accepts only 0/5/10/25/50/75/100
+
+# OLX scam filter: skip sellers whose account is younger than min_account_age_days,
+# or younger than young_account_days with no other listings.
+olx_scam_filter = true
+olx_min_account_age_days = 30
+olx_young_account_days = 180
+
+# Extra zł allowed per site on top of max_price (Vinted has buyer protection).
+site_price_bonus = { Vinted = 100 }
+
+# ntfy phone notifications. Anyone who knows a topic can read it, so put yours in local.toml (see local.example.toml), not here.
+ntfy_topic = ""
+ntfy_server = "https://ntfy.sh"
+
+# All sites except OLX (no console category there): title must also match this
+vinted_console_regex = 'konsol|console|konzol|slim|digital|disc|\b(1 ?tb|825 ?gb|512 ?gb)|cfi-|zestaw'
+
+# Listings whose title contains any of these words are ignored (lowercase).
+exclude_words = ["uszkodz", "na części", "niesprawn", "nie działa", "zamienię", "zamienie", "zamiana", "kupię", "kupie", "skup ", "skupuj", "zablokowan", "tylko pudełko", "pudełko po", "karton po", "samo pudełko", "wynajem", "wypożycz", "free shipping", "brand new"]
+
+# Each watch: search phrases, a regex the title must match, and a price range in zł.
+[[watch]]
+name = "PS5"
+fast_queries = ["ps5", "playstation 5"]
+exclude_words = ["portal", " vr", "vr2", "płyta główna", "ps4", "xbox one", "przenośn", "karta rozszerz", "seagate", "symulator", "playseat", "pad gta", "pultelis", "ohjain", "manette", "mando ", "ovladač", "steelbook", "portál", "prijenosn", "handkontroll", "thrustmaster", "joystick", "hotas", "permban", " ban ", "zbanowan", "hitbox", "figurka", "statua", "pamięci", "pamieci", "pamięć", "rozszerzen", "expansion", "dodatkow", "dla xbox", "do xbox", "dla ps5", "do ps5", "turtle beach", "disc free", "region free", "with console", "kolekcjoner", "collector"]
+accessory_words = ["kontroler", "controller", "dualsense", "ładowark", "stacja ładująca", "słuchawk", "headset", "headphone", "mikrofon", "kierownic", "fotel", "monitor", "telewizor", "dysk"]
+defect_check = true
+vinted_queries = ["ps5 slim", "playstation 5 825gb"]
+vinted_min_price = 1000   # Vinted only: higher minimum cuts Portals/PS4/accessories
+queries = ["ps5", "playstation 5", "playstation5", "sony ps5"]
+title_regex = '(ps ?5|play ?station ?5)'
+olx_category_id = 2268   # OLX: Konsole > PlayStation (filters out pads, games, car parts)
+min_price = 700
+max_price = 1100
+
+[[watch]]
+name = "Xbox Series X"
+fast_queries = ["xbox series x"]
+exclude_words = ["portal", " vr", "vr2", "płyta główna", "ps4", "xbox one", "przenośn", "karta rozszerz", "seagate", "symulator", "playseat", "pad gta", "pultelis", "ohjain", "manette", "mando ", "ovladač", "steelbook", "portál", "prijenosn", "handkontroll", "thrustmaster", "joystick", "hotas", "permban", " ban ", "zbanowan", "hitbox", "figurka", "statua", "pamięci", "pamieci", "pamięć", "rozszerzen", "expansion", "dodatkow", "dla xbox", "do xbox", "dla ps5", "do ps5", "turtle beach", "disc free", "region free", "with console", "kolekcjoner", "collector"]
+accessory_words = ["kontroler", "controller", "dualsense", "ładowark", "stacja ładująca", "słuchawk", "headset", "headphone", "mikrofon", "kierownic", "fotel", "monitor", "telewizor", "dysk"]
+defect_check = true
+vinted_queries = ["xbox series x 1tb"]
+vinted_min_price = 800   # Vinted only: higher minimum cuts Portals/PS4/accessories
+queries = ["xbox series x", "xbox seriesx", "xbox x"]
+title_regex = 'series ?x'
+olx_category_id = 2269   # OLX: Konsole > Xbox
+min_price = 700
+max_price = 1100
+
+[[watch]]
+name = "Xbox Series S"
+exclude_words = ["portal", " vr", "vr2", "płyta główna", "ps4", "xbox one", "przenośn", "karta rozszerz", "seagate", "symulator", "playseat", "pad gta", "pultelis", "ohjain", "manette", "mando ", "ovladač", "steelbook", "portál", "prijenosn", "handkontroll", "thrustmaster", "joystick", "hotas", "permban", " ban ", "zbanowan", "hitbox", "figurka", "statua", "pamięci", "pamieci", "pamięć", "rozszerzen", "expansion", "dodatkow", "dla xbox", "do xbox", "dla ps5", "do ps5", "turtle beach", "disc free", "region free", "with console", "kolekcjoner", "collector"]
+accessory_words = ["kontroler", "controller", "dualsense", "ładowark", "stacja ładująca", "słuchawk", "headset", "headphone", "mikrofon", "kierownic", "fotel", "monitor", "telewizor", "dysk"]
+defect_check = true
+vinted_queries = ["xbox series s"]
+vinted_min_price = 500   # Vinted only: higher minimum cuts Portals/PS4/accessories
+queries = ["xbox series s"]
+title_regex = 'series ?s\b'
+olx_category_id = 2269
+min_price = 400
+max_price = 850
+
+# ---------------------------------------------------------------------------
+# MacBooks for work: Apple silicon only (M1 or newer), Air preferred.
+# Ceilings are per chip, ~20% under the median OLX asking price, so an alert means a real deal.
+[[watch]]
+name = "MacBook Air"
+fast_queries = ["macbook air"]
+require_apple_silicon = true
+defect_check = true             # skip ads whose description admits a fault
+olx_nationwide = true            # whole of Poland, OLX Dostawa ads only (plus local ones)
+baseline = true                 # first run only records existing listings, no alert flood
+site_price_bonus = { Vinted = -100 }
+queries = ["macbook air m1", "macbook air m2", "macbook air m3", "macbook air m4"]
+title_regex = '(?=.*macbook)(?=.*\bair\b)(?=.*\bm[1-4]\b)'
+non_olx_title_regex = 'macbook'
+olx_category_id = 3102          # OLX: Laptopy > Apple (keeps out cases, screens, chargers)
+min_price = 1000
+max_price = 3000
+vinted_queries = ["macbook air m1", "macbook air m2"]
+vinted_min_price = 1000
+exclude_words = ["icloud lock", "activation lock", "zablokowan", "na części", "zalan", "pęknię", "rozbit", "intel", " i3 ", " i5 ", " i7 ", "2019", "2018", "2017", "2016", "topcase", "sprzedany", "udkodz", "uszkdz", "uszkodn", "tasma", "do naprawy", "wadliw", "zbit", "plama", "defect", "defekt", "defectuos", "pentru piese", "broken", "damaged", "faulty", "for parts", "not working", "poskoz", "porucha", "do wymiany"]
+accessory_words = ["etui", "pokrowiec", "case", "szklo", "folia", "obudowa", "uchwyt", "ladowark", "kabel", "matryca", "wyswietlacz", "plyta", "naklejk"]
+product_regex = 'macbook'
+
+  [[watch.rules]]
+  match = '\bm1\b'
+  label = 'M1'
+  max = 1350
+  typical = 2100
+  [[watch.rules]]
+  match = '\bm2\b'
+  label = 'M2'
+  max = 1900
+  typical = 3100
+  [[watch.rules]]
+  match = '\bm3\b'
+  label = 'M3'
+  max = 2300
+  typical = 3500
+  [[watch.rules]]
+  match = '\bm4\b'
+  label = 'M4'
+  max = 3000
+  typical = 4550
+
+# MacBook Pro: only the cheap M1/M2 ones are worth an alert.
+[[watch]]
+name = "MacBook Pro"
+fast_queries = ["macbook pro"]
+olx_nationwide = true
+require_apple_silicon = true
+defect_check = true             # skip ads whose description admits a fault
+baseline = true
+site_price_bonus = { Vinted = -100 }
+queries = ["macbook pro m1", "macbook pro m2"]
+title_regex = '(?=.*macbook)(?=.*\bpro\b)(?=.*\bm[12]\b)'
+non_olx_title_regex = 'macbook'
+olx_category_id = 3102
+min_price = 1000
+max_price = 2200
+vinted_queries = ["macbook pro m1"]
+vinted_min_price = 1000
+exclude_words = ["icloud lock", "activation lock", "zablokowan", "na części", "zalan", "pęknię", "rozbit", "intel", " i3 ", " i5 ", " i7 ", "2019", "2018", "2017", "2016", "topcase", "sprzedany", "udkodz", "uszkdz", "uszkodn", "tasma", "do naprawy", "wadliw", "zbit", "plama", "defect", "defekt", "defectuos", "pentru piese", "broken", "damaged", "faulty", "for parts", "not working", "poskoz", "porucha", "do wymiany"]
+accessory_words = ["etui", "pokrowiec", "case", "szklo", "folia", "obudowa", "uchwyt", "ladowark", "kabel", "matryca", "wyswietlacz", "plyta", "naklejk"]
+product_regex = 'macbook'
+
+  [[watch.rules]]
+  match = '\bm1\b'
+  label = 'M1'
+  max = 1500
+  typical = 2900
+  [[watch.rules]]
+  match = '\bm2\b'
+  label = 'M2'
+  max = 2200
+  typical = 3800
+
+
+# ---------------------------------------------------------------------------
+# iPhone 13 mini (alerts at ~17% under the typical OLX asking price).
+[[watch]]
+name = "iPhone 13 mini"
+battery_rule = { min = 80, swap_cost = 180, total_cap = 650 }   # >=80%, or low % only if price + ~180 zł swap <= 650 (clearly cheaper than a good-battery phone)
+queries = ["iphone 13 mini"]
+title_regex = '13 ?mini'
+non_olx_title_regex = '13 ?mini'
+olx_nationwide = true            # whole of Poland, OLX Dostawa only (plus local ads)
+baseline = true
+defect_check = true
+min_price = 500
+max_price = 700
+vinted_queries = ["iphone 13 mini"]
+vinted_min_price = 500
+site_price_bonus = { Vinted = -100 }
+exclude_words = ["icloud lock", "activation lock", "zablokowan", "na czesci", "sprzedany", "do wymiany", "szukam", "poszukuje", "do iphone", "na iphone", "dla iphone"]
+accessory_words = ["etui", "pokrowiec", "case", "szklo", "folia", "obudowa", "uchwyt", "ladowark", "kabel", "matryca", "wyswietlacz", "plyta", "klapka", "tyl", "bateria do"]
+product_regex = '13 ?mini'
+
+  [[watch.rules]]
+  match = '13 ?mini'
+  label = 'iPhone 13 mini'
+  max = 700
+  typical = 899
+
+# ---------------------------------------------------------------------------
+# iPads for drawing. Ceilings are ~20% under typical OLX prices. Only the models marked (P1) work with a 1st-gen Pencil.
+[[watch]]
+name = "iPad"
+fast_queries = ["ipad"]
+queries = ["ipad air 4", "ipad air 5", "ipad pro 11", "ipad pro 12.9", "ipad pro 10.5", "ipad 9", "ipad air 3", "ipad air m2", "ipad air m3", "ipad pro m4"]
+title_regex = 'ipad'
+non_olx_title_regex = 'ipad'
+olx_nationwide = true
+baseline = true
+defect_check = true
+min_price = 400
+max_price = 1500
+vinted_queries = ["ipad air 4", "ipad pro 11"]
+vinted_min_price = 400
+site_price_bonus = { Vinted = -100 }
+exclude_words = ["icloud lock", "activation lock", "zablokowan", "na czesci", "sprzedany", "do wymiany", "szukam", "poszukuje", "do ipad", "dla ipad", "na ipad", "for ipad", "pro ipad", "pour ipad", "fur ipad", "para ipad", "pentru"]
+accessory_words = ["etui", "pokrowiec", "case", "szklo", "folia", "obudowa", "uchwyt", "ladowark", "kabel", "matryca", "wyswietlacz", "plyta", "keyboard", "keybord", "klaviat", "klawiat", "magic", "folio", "smart cover", "pouzdro", "husa", "logitech", "combo touch", "stojak"]
+product_regex = 'ipad'
+
+  [[watch.rules]]            # Pro 11"/13" M4/M5 (Pencil Pro)
+  match = 'pro.*(m4|m5)|(m4|m5).*pro'
+  label = 'Pro M4 / M5'
+  max = 3300
+  typical = 4439
+  pencil_bonus = 400
+  pencil_gen = 3
+  [[watch.rules]]            # Air M4 (Pencil Pro)
+  match = 'air.*m4|m4.*air'
+  label = 'Air M4'
+  max = 2700
+  typical = 3250
+  pencil_bonus = 400
+  pencil_gen = 3
+  [[watch.rules]]            # Air M3 (Pencil Pro)
+  match = 'air.*m3|m3.*air'
+  label = 'Air M3'
+  max = 2500
+  typical = 3100
+  pencil_bonus = 400
+  pencil_gen = 3
+  [[watch.rules]]            # Air M2 / Air 6 (Pencil Pro)
+  match = 'air.*m2|m2.*air|air ?6'
+  label = 'Air M2'
+  max = 2300
+  typical = 2999
+  pencil_bonus = 400
+  pencil_gen = 3
+  [[watch.rules]]            # (P1) Pro 12.9" 2015/2017
+  match = 'pro.*12[.,]9.*(2015|2017|1 ?gen|2 ?gen|1st|2nd|a1584|a1652|a1670|a1671|a1821)'
+  label = 'Pro 12.9" 2015 / 2017'
+  pencil_bonus = 100
+  pencil_gen = 1
+  max = 750
+  typical = 999
+  [[watch.rules]]            # Pro 12.9" 3rd gen and newer (Pencil 2)
+  match = 'pro.*12[.,]9|12[.,]9.*pro'
+  label = 'Pro 12.9" 3rd gen+'
+  pencil_bonus = 250
+  pencil_gen = 2
+  max = 1500
+  typical = 2200
+  [[watch.rules]]            # (P1) Pro 10.5"
+  match = 'pro.*10[.,]5|ipad ?10[.,]5'
+  label = 'Pro 10.5"'
+  pencil_bonus = 100
+  pencil_gen = 1
+  max = 480
+  typical = 590
+  [[watch.rules]]            # Pro 11" (Pencil 2)
+  match = 'pro.*11'
+  label = 'Pro 11"'
+  pencil_bonus = 250
+  pencil_gen = 2
+  max = 1500
+  typical = 2350
+  [[watch.rules]]            # Air 5 (Pencil 2)
+  match = 'air ?5(?![0-9.,])|air.*(?<![0-9])5\.? ?(th|gen)|a2588|a2589|a2591'
+  label = 'Air 5'
+  pencil_bonus = 250
+  pencil_gen = 2
+  max = 1500
+  typical = 1900
+  [[watch.rules]]            # Air 4 (Pencil 2)
+  match = 'air ?4(?![0-9.,])|air.*(?<![0-9])4\.? ?(th|gen)|a2316|a2324|a2325|a2072'
+  label = 'Air 4'
+  pencil_bonus = 250
+  pencil_gen = 2
+  max = 850
+  typical = 1100
+  [[watch.rules]]            # (P1) Air 3
+  match = 'air ?3(?![0-9.,])|air.*(?<![0-9])3\.? ?(rd|gen)|a2152|a2123|a2153'
+  label = 'Air 3'
+  pencil_bonus = 100
+  pencil_gen = 1
+  max = 520
+  typical = 640
+  [[watch.rules]]            # (P1) iPad 9th gen
+  match = '(?<![0-9.,])9\.? ?(th|gen)|ipad 9(?![.,0-9])|a2602|a2604|a2603|a2605'
+  label = 'iPad 9'
+  pencil_bonus = 100
+  pencil_gen = 1
+  max = 600
+  typical = 700
+
+
+# ---------------------------------------------------------------------------
+# Apple Pencil 2nd generation (pressure sensitive + double tap; works with Air 4/5 and Pro 11"/12.9" 3rd gen+).
+# Many fakes exist: check Settings > Bluetooth > (i) for the real name and serial before paying.
+[[watch]]
+name = "Apple Pencil 2"
+fast_queries = ["apple pencil"]
+queries = ["apple pencil 2", "apple pencil 2 generacji"]
+title_regex = '(?=.*pencil)(?=.*(pencil ?2|2\.? ?gen|drugiej|2nd|a2051|mu8f2))'
+non_olx_title_regex = 'pencil'
+olx_nationwide = true
+baseline = true
+defect_check = true
+min_price = 160
+max_price = 260
+vinted_queries = ["apple pencil 2"]
+vinted_min_price = 160
+exclude_words = ["zamiennik", "kompatybil", "replika", "stylus", "rysik", "usb-c", "usb c", "1 gen", "pierwszej", "lightning", "pencil pro", "uszkodz", "na czesci", "kupie", "szukam", "poszukuje"]
+accessory_words = ["etui", "grip", "koncowk", "nakladk", "pokrowiec", "tipsy"]
+product_regex = 'pencil'
+
+  [[watch.rules]]
+  match = 'pencil'
+  label = 'Pencil'
+  max = 260
+  typical = 315
+
+# ---------------------------------------------------------------------------
+# Apple Pencil Pro (works ONLY with iPad Air M2/M3 and iPad Pro M4/M5). Rare used: one OLX listing found at 550 zł.
+[[watch]]
+name = "Apple Pencil Pro"
+queries = ["apple pencil pro"]
+title_regex = '(?=.*pencil)(?=.*pro)'
+non_olx_title_regex = 'pencil'
+olx_nationwide = true
+baseline = true
+defect_check = true
+min_price = 300
+max_price = 480
+vinted_queries = ["apple pencil pro"]
+vinted_min_price = 300
+exclude_words = ["zamiennik", "kompatybil", "replika", "stylus", "rysik", "usb-c", "usb c", "1 gen", "2 gen", "pencil 2", "lightning", "uszkodz", "na czesci", "kupie", "szukam", "poszukuje"]
+accessory_words = ["etui", "grip", "koncowk", "nakladk", "pokrowiec", "tipsy"]
+product_regex = 'pencil'
+
+  [[watch.rules]]
+  match = 'pencil'
+  label = 'Pencil'
+  max = 480
+  typical = 600
+

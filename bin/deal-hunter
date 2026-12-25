@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Opens the Deal Hunter launcher, starting its local server first if needed.
+systemctl --user start deal-ui.service
+for _ in $(seq 40); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 0.1; done
+if command -v google-chrome >/dev/null; then exec google-chrome --app=http://127.0.0.1:8765/ >/dev/null 2>&1; else exec xdg-open http://127.0.0.1:8765/; fi

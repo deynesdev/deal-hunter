@@ -1,0 +1,7 @@
+[Unit]
+Description=Deal Hunter launcher (local web app on 127.0.0.1:8765)
+
+[Service]
+ExecStart=/usr/bin/python3 -u @DIR@/launcher.py
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure

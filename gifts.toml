@@ -1,0 +1,15 @@
+# Gift hunter settings (gifts.txt holds the shopping list: "search words | reference price").
+# An alert fires only when the price is at or below  reference × factor  (so only real deals).
+default_factor = 0.7          # 70% of the reference price
+min_price = 5                 # ignore listings below this (junk / free ads)
+
+# Politeness (seconds between requests; the list is ~94 searches, so a full OLX pass takes ~30 min, Vinted ~5 h)
+olx_gap_seconds = 20
+vinted_gap_seconds = 180
+warmup_olx_gap = 2            # the very first pass runs faster, then it slows down
+warmup_vinted_gap = 15
+max_alerts_per_hour = 12
+max_per_query_per_day = 3     # at most this many alerts per search per day (cheapest first)      # extra matches are only written to gifts_found.md
+
+# Sections whose header starts with this text can use their own factor (keep this table LAST in the file). Empty = all use default_factor.
+[factors]

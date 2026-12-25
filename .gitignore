@@ -1,0 +1,17 @@
+# private: ntfy topics, personal lists, launcher settings
+local.toml
+gifts.txt
+ui_state.json
+# data the bot collects
+seen.json
+gifts_seen.json
+gifts_found.md
+flagged.jsonl
+market.json
+calib_status.json
+listings.db*
+stats.html
+stats.csv
+*.log
+*.tmp
+__pycache__/
